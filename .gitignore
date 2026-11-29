@@ -1,2 +1,3 @@
-workplace.json
-workplace-mobile.json
+# Obsidian 每台设备的窗口布局，各端不同，进版本库必然冲突
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
