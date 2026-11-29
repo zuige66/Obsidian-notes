@@ -1,3 +1,5 @@
 # Obsidian 每台设备的窗口布局，各端不同，进版本库必然冲突
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+# WorkBuddy 工作记忆目录，属于工具产物，不属于笔记内容
+.workbuddy/
