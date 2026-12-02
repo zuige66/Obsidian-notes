@@ -1,4 +1,6 @@
 [
   "obsidian-git",
-  "fast-note-sync"
+  "fast-note-sync",
+  "obsidian-custom-attachment-location",
+  "advanced-rename-and-delete-handler"
 ]
