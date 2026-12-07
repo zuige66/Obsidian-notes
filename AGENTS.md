@@ -157,9 +157,11 @@ PY
 融合 = 保住两边各自有价值的东西，不是二选一：
 
 - **正文内容**以 notes 为准（笔记库是原文）。博客侧对正文的事实纠错、补充段落，回灌 notes。
-- **语义型 frontmatter 两端写同一份**（2026-12-07 修订）：`title` / `date` / `updated` / `description` / `tags` / `categories` 六项在两边保持一致——Obsidian 的「笔记属性」面板就是读这份 FM，两端不同会让面板显示成另一套。已有先例：`服务器入门完整流程`、`六级作文真题与模板`。
+- **语义型 frontmatter 两端写同一份**（2026-12-07 修订）：`title` / `date` / `updated` / `description` / `tags` / `categories` 六项在两边保持一致——Obsidian 的「笔记属性」面板就是读这份 FM，两端不同会让面板显示成另一套。已有先例：`服务器入门完整流程`、`六级作文真题与模板`、`markdown-guide`、`六级翻译真题精讲`、`校内信息`（五组全部对齐）。
+- **字段顺序固定**（2026-12-07）：`title` → `date` → `updated`（可选）→ `description` → `tags` → `categories` → hexo 侧再追加 `toc`。顺序不一致会让 `git diff --no-index` 每次误报差异，别随手改序。
 - **主题开关与路径类字段只留 hexo，不回灌**：`toc` / `mathjax` / `permalink` 等，回笔记库只是噪音。
 - **其余发布层元素只留 hexo，不回灌**：`/img/` 绝对路径、下载包引用、站内链接、为博客定的「去第二人称」文风。
+- **Astro 风格 FM 已清理（2026-12-07）**：`课内/校内信息.md` 原带 `pubDate`/`draft`/`image`/`slugId`/`category`/`pinTop`，来源是 `D:/Workplace/astro`（该目录已不存在，仅剩 `hexo/sync-codex-post-to-astro.ps1` 引用）。已按用户决定统一为 Hexo 风格语义 FM。**若将来重建 Astro 站，需重新补这些字段。**
 - **同一段落两边写法不同且判断不了哪个是最终版** → 停下来问 zuige，附上两边原文片段。禁止「谁新用谁」这种粗暴覆盖。
 - 融合完成后，把结论（哪段取哪边、为什么）写进 `.workbuddy/memory/<当日>.md`。
 
