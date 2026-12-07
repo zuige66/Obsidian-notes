@@ -84,11 +84,11 @@ curl -s -o /dev/null -w "%{http_code}\n" https://fns.zuiges.com/webgui   # 2. �
 2. frontmatter 含 `title` 且与某篇博客标题高度一致。
 3. 文件名/正文与博客文章高度重合（人工比对确认后补登记）。
 
-没有以上任一特征的，是纯笔记，不进博客，不用管。反向同理：`hexo/source/_posts` 有 24 篇，其中 20 篇没有 notes 源头，属于博客独有，不要反向塞回笔记库。
+没有以上任一特征的，是纯笔记，不进博客，不用管。反向同理：`hexo/source/_posts` 有 25 篇，其中 20 篇没有 notes 源头，属于博客独有，不要反向塞回笔记库。
 
 ### 3.2 已知对应表
 
-状态由 3.3 探测得出，**不要手写猜测**。日期：2026-12-05。
+状态由 3.3 探测得出，**不要手写猜测**。日期：2026-12-07。
 
 | notes（源头） | hexo（`source/_posts/`） | 内容比对 | 状态 |
 | :--- | :--- | :--- | :--- |
@@ -96,6 +96,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://fns.zuiges.com/webgui   # 2. �
 | `英语学习/markdown-guide.md` | `markdown-guide.md` | 博客侧 +63 行 | 有差异：博客侧加工（frontmatter 等） |
 | `英语学习/六级翻译真题精讲.md` | `2026-11-20-cet6-translation-guide.md` | +87 / −37 | 有差异：需人工融合，下次改动前必须先处理 |
 | `课内/校内信息.md` | `2026-12-01-campus-office-guide.md` | +8 / −6 | 有差异：疑似 frontmatter 字段不同 |
+| `英语学习/六级作文真题与模板.md` | `cet6-writing-guide.md` | 博客侧只替换前言/下载区/内链，正文逐字一致 | 已同步（纯发布层差异，不回灌） |
 
 新配对确认后必须补进本表；本表是探测脚本的唯一输入。
 
