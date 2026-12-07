@@ -1,7 +1,7 @@
 {
   "syncEnabled": true,
-  "configSyncEnabled": false,
-  "logEnabled": "off",
+  "configSyncEnabled": true,
+  "logEnabled": "info",
   "startupDelay": 500,
   "offlineSyncStrategy": "",
   "syncExcludeFolders": "[{\"pattern\":\".obsidian/community-plugins.json\",\"caseSensitive\":false},{\"pattern\":\".git\",\"caseSensitive\":false},{\"pattern\":\".workbuddy\",\"caseSensitive\":false}]",
