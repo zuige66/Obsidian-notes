@@ -68,7 +68,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://fns.zuiges.com/webgui   # 2. �
 
 推论，写进红线：
 
-- 本地提交会自动产生，**推送不会**。所以「git log 里有提交」不代表 GitHub 已收到。
+- 本地提交会自动产生，**推送不会**（仅指 obsidian-git 插件）。但另有一条通道：fast-note-sync 服务端自带 git 同步（`D:/Workplace/note-sync/storage/git_workspace/1/1`，HTTPS 推同一远端，提交信息 `Update from Sync Service`）会在内容同步后自动 commit + push。所以远端出现 `Update from Sync Service` 不代表本地 obsidian-git 推送了，也不代表本地已跟踪该提交 —— 本地 `main` 可能落后，`git fetch && git merge --ff-only origin/main` 前先看 `git log HEAD..origin/main`。
 - 跨端内容一致性**只能信 fast-note-sync**；git 侧出现分叉时，先确认文件内容是否已被内容同步收敛，再决定 merge，**不要 `push --force`、不要 `reset --hard`**。
 - 同一台机器上两套系统同时写库是既定设计，不要为了「减少冲突」去停掉其中一个。
 
@@ -221,7 +221,7 @@ cd "D:/Workplace/hexo"  && git add -A && git commit -m "post: <改了什么>" &&
 
 ## 五、红线
 
-1. **不动 `.obsidian/`**：`app.json`、`appearance.json`、`workspace*.json`、插件 `data.json` 一律不手改、不提交改动。插件 `data.json` 里有 `apiToken` 和隧道凭据，**绝不能出现在提交或文档里**。
+1. **不动 `.obsidian/`**：`app.json`、`appearance.json`、`workspace*.json`、插件 `data.json` 一律不手改、不提交改动。插件 `data.json` 里有 `apiToken`，**绝不能出现在提交或文档里**。`data.json` 自 2026-12-21 起已加入 `.gitignore` 并从索引移除（`git rm --cached`，本地文件保留）；若发现它又回到跟踪列表（如服务端 git workspace 没拉到新 .gitignore），重新 `git rm --cached` 即可。
 2. **不改写笔记原文**（frontmatter 除外）。要润色文风只在博客侧做；笔记库保留原始记录。
 3. **不要仅凭文件名相似就认定同源**，以内容比对为准。
 4. **不要把无 frontmatter 的笔记当博文发布**（除非本表已登记）。
