@@ -37,7 +37,7 @@
 | 客户端插件 | `.obsidian/plugins/fast-note-sync` | 配置 `api: http://127.0.0.1:9000`，`vault: notes` |
 | 服务端 | `D:/Workplace/note-sync/fast-note-sync-service.exe` | 配置 `config/config.yaml`，`http-port: :9000` |
 | 数据 | `D:/Workplace/note-sync/storage/`（`vault/`、`database/`、`logs/`） | 服务端侧副本与历史版本（保留 100 版 / 90 天软删） |
-| 外网入口 | `https://fns.zuiges.com` → `/webgui` | cloudflared 隧道，`cf/config.yml` ingress 写死 `fns.zuiges.com → http://127.0.0.1:9000`，兜底 404 |
+| 外网入口 | `https://fns.zuiges.com` → `/webgui` | **2026-12-21 起**：本机 `frpc.exe`（`frpc.toml`）→ 阿里云新加坡 `8.219.255.21:7000` 的 frps（现有 cam_viewer 用的同一个，`remotePort: 18001`，在 `allowPorts 18000-18010` 内）→ 服务器 nginx 443 反代 `172.18.0.1:18001`。公网 DNS：A 记录 `8.219.255.21`、Cloudflare DNS only（橙云已关）。旧 cloudflared 隧道（`cf/config.yml`）已退役，配置保留可回退 |
 | 设备 | Win11（本机，跑服务端）、手机、平板、Ubuntu 电脑 | 各端装同款插件并填 apiToken |
 
 **实时同步的前提**：设备上 Obsidian 处于前台/未挂起。插件开了 `mobileBlurPauseEnabled`，移动端切后台会暂停；`autoPauseMinimized: false`，桌面端最小化不暂停。
@@ -47,10 +47,10 @@
 ### 2.2 启停与自检
 
 ```bash
-# 启动（幂等：已在跑的组件自动跳过，隐藏窗口，不弹 UAC）
+# 启动（幂等：已在跑的组件自动跳过，隐藏窗口，不弹 UAC；现在起 fast-note-sync-service + frpc，旧 cloudflared 段已注释）
 wscript "D:/Workplace/note-sync/start-all.vbs"
 
-# 停止（只杀 note-sync 自己的 cloudflared，不动其它隧道）
+# 停止（杀服务端 + frpc；旧 cloudflared 残留也一并清掉，不动其它隧道）
 "D:/Workplace/note-sync/stop-all.cmd"
 
 # 自检顺序
@@ -58,7 +58,9 @@ netstat -ano | grep ":9000" | grep LISTENING        # 1. 服务端在听
 curl -s -o /dev/null -w "%{http_code}\n" https://fns.zuiges.com/webgui   # 2. 期望 200
 ```
 
-判读：`302 → /webgui → 200` 是正常；**502 表示隧道活着但后端没起**（或端口换了）；`9000` 无监听则服务端根本没跑，先看 `cloudflared.log` 与 `storage/logs/`。
+判读：`301 → /webgui/ → 200` 是正常；**502 表示 nginx 活着但 frp 后端断了**（本机 frpc 进程没起，或服务器 `ss -lntp | grep 18001` 无监听）；`9000` 无监听则服务端根本没跑，先看 `storage/logs/`。外网不通且本地正常时，先 `nslookup fns.zuiges.com` 确认解析是 `8.219.255.21` —— 若变回 `104.21.x.x`（Cloudflare 代理）就是 DNS 被改回去了，国内直连 CF 代理段随时会被阻断，不要再依赖它。
+
+服务器侧入口文件（8.219.255.21，root + `~/.ssh/lrs_general_ed25519`）：nginx 配置 `/root/quant-trading/infra/nginx.conf`（改后需 `docker cp nginx.conf infra-frontend-1:/etc/nginx/conf.d/default.conf` 再 `docker exec infra-frontend-1 nginx -t && nginx -s reload`，注意它是 COPY 进镜像的，不是挂载）；fns 证书续签 `/root/quant-trading/infra/renew_fns_certificate.sh`（cron `47 4,16`）。
 
 ### 2.3 版本同步（obsidian-git）的真实参数
 
@@ -226,7 +228,7 @@ cd "D:/Workplace/hexo"  && git add -A && git commit -m "post: <改了什么>" &&
 5. **同一篇文章不许两仓各改一半只提交一边**。
 6. **git 侧禁止 `push --force` / `reset --hard`**；多端分叉先确认内容已由 fast-note-sync 收敛。
 7. **`.workbuddy/` 不进 git、不进内容同步**，属本机产物；要跨端共享的结论写进笔记正文或本文件。
-8. **`D:/Workplace/note-sync/` 不是 git 仓库**，里面 `cf/*.json` 是隧道密钥，别复制、别外传、别提交。
+8. **`D:/Workplace/note-sync/` 不是 git 仓库**，里面 `cf/*.json` 与 `frpc.toml` 的 token 是密钥，别复制、别外传、别提交。
 
 ---
 
@@ -236,8 +238,8 @@ cd "D:/Workplace/hexo"  && git add -A && git commit -m "post: <改了什么>" &&
 | :--- | :--- | :--- |
 | 某端改了，另一端没动 | 该端 Obsidian 是否前台、插件是否 `syncEnabled` | 移动端切后台会暂停 |
 | 插件报连不上 | `netstat -ano \| grep :9000` | 服务端没起 → 跑 `start-all.vbs` |
-| 外网 `fns.zuiges.com` 502 | 本地 9000 是否监听 | 隧道在、后端死 |
-| 外网打不开且本地正常 | `cloudflared.log` | 隧道进程被杀，`start-all.vbs` 幂等重启 |
+| 外网 `fns.zuiges.com` 502 | 本机 `frpc.exe` 进程、服务器 `ss -lntp \| grep 18001` | nginx 在、frp 链路断（跑 `start-all.vbs`） |
+| 外网打不开且本地正常 | `nslookup fns.zuiges.com` 是否 `8.219.255.21`；本机 frpc / 服务器 nginx | DNS 变回 CF 代理 IP，或 frpc 没起，或 nginx 配置丢 |
 | 同步后出现重复文件 | 检查是否某端离线改了同一篇 | 服务端 `storage/database` 有历史版本可取回 |
 | 博客文章图裂 | `source/img/<slug>/` 是否存在、路径是否 `/img/...` | 3.6 没执行 |
 
