@@ -5,3 +5,6 @@
 .workbuddy/
 # fast-note-sync 插件配置，含 apiToken，只留本地，不进版本库
 .obsidian/plugins/fast-note-sync/data.json
+# fast-note-sync 运行时状态文件，各端不同，不跟踪
+.obsidian/plugins/fast-note-sync/fileHashMap.json
+.obsidian/plugins/fast-note-sync/syncHashMap.json
