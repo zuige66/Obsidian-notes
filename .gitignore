@@ -3,3 +3,5 @@
 .obsidian/workspace-mobile.json
 # WorkBuddy 工作记忆目录，属于工具产物，不属于笔记内容
 .workbuddy/
+# fast-note-sync 插件配置，含 apiToken，只留本地，不进版本库
+.obsidian/plugins/fast-note-sync/data.json
