@@ -50,13 +50,15 @@
 # 启动（幂等：已在跑的组件自动跳过，隐藏窗口，不弹 UAC；现在起 fast-note-sync-service + frpc，旧 cloudflared 段已注释）
 wscript "D:/Workplace/note-sync/start-all.vbs"
 
-# 停止（杀服务端 + frpc；旧 cloudflared 残留也一并清掉，不动其它隧道）
+# 停止（先杀看门狗，否则 60 秒内会被重新拉起；再杀服务端 + frpc + 旧 cloudflared 残留，不动其它隧道）
 "D:/Workplace/note-sync/stop-all.cmd"
 
 # 自检顺序
 netstat -ano | grep ":9000" | grep LISTENING        # 1. 服务端在听
 curl -s -o /dev/null -w "%{http_code}\n" https://fns.zuiges.com/webgui   # 2. 期望 200
 ```
+
+**自动保活（2026-12-22 起）**：登录启动文件夹 `Startup\FastNoteSync.vbs` → 隐藏启动 `D:/Workplace/note-sync/watchdog.vbs`；看门狗每 60 秒检查一次，缺 `fast-note-sync-service.exe` 或 `frpc.exe` 就自动拉起。旧版启动项只起 `cloudflared`（已退役）导致重启后 frpc 永不启动，已于 2026-12-22 替换。手动重启/停用看门狗：任务管理器结束 `wscript.exe`（命令行含 watchdog.vbs）或用 `stop-all.cmd`。
 
 判读：`301 → /webgui/ → 200` 是正常；**502 表示 nginx 活着但 frp 后端断了**（本机 frpc 进程没起，或服务器 `ss -lntp | grep 18001` 无监听）；`9000` 无监听则服务端根本没跑，先看 `storage/logs/`。外网不通且本地正常时，先 `nslookup fns.zuiges.com` 确认解析是 `8.219.255.21` —— 若变回 `104.21.x.x`（Cloudflare 代理）就是 DNS 被改回去了，国内直连 CF 代理段随时会被阻断，不要再依赖它。
 
