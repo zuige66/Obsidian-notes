@@ -2,7 +2,8 @@
 
 > **原文已入库（2026-12-24）**：导师提供 PDF，11 页，IEEE T-ITS 2023, 24(10): 10445–10455。
 > 原文：`01_literature/原文/充电负荷预测/Huang等2023_MetaProbformer充电站负荷概率预测_原文.pdf`
-> 译文：`01_literature/译文/充电负荷预测/Huang等2023_MetaProbformer充电站负荷概率预测_译文.pdf`
+> 译文：`01_literature/译文/充电负荷预测/Huang等2023_MetaProbformer充电站负荷概率预测_译文.md`（逐页人工译文；
+> 2026-12-24 当天 `pdf2zh.exe` 的 SiliconFlowFree 持续 RateLimit、Bing/Google 在本机不可用，`_译文.pdf` 待服务恢复后补）
 > 本笔记已按原文逐页核对（页码标在每节标题后）；代码仓库细节仍保留，凡与原文不一致处标 `⚠`。
 
 ## 0. 文献信息
